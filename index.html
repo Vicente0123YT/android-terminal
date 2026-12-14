@@ -148,6 +148,94 @@
       <img src="screenshot.png" alt="Print real do Terminal rodando no Android" style="width: 100%; height: auto; display: block;" />
     </div>
 
+
+    <section class="card" style="margin-bottom: 40px; border-color: var(--green);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3>💻 Teste ao Vivo no Navegador (Simulador Interativo)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="runDemoCmd('neofetch')" style="background:#21262d;color:#3ddc84;border:1px solid #30363d;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;">neofetch</button>
+          <button onclick="runDemoCmd('sys')" style="background:#21262d;color:#ff5f56;border:1px solid #30363d;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;">sys</button>
+          <button onclick="runDemoCmd('id')" style="background:#21262d;color:#e6edf3;border:1px solid #30363d;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;">id</button>
+          <button onclick="runDemoCmd('appmgr list')" style="background:#21262d;color:#58a6ff;border:1px solid #30363d;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;">appmgr list</button>
+          <button onclick="runDemoCmd('tweak anim-off')" style="background:#21262d;color:#3ddc84;border:1px solid #30363d;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;">tweak anim-off</button>
+          <button onclick="runDemoCmd('clear')" style="background:#21262d;color:#8b949e;border:1px solid #30363d;padding:5px 10px;border-radius:6px;cursor:pointer;font-family:inherit;">clear</button>
+        </div>
+      </div>
+      <div id="live-term-out" style="background:#010409;border:1px solid #30363d;border-radius:8px;padding:16px;height:260px;overflow-y:auto;font-size:0.85rem;white-space:pre-wrap;margin-bottom:10px;"><span style="color:#8b949e;">Digite um comando abaixo ou clique nos botões acima (ex: help, neofetch, sys, appmgr, tweak):</span>
+</div>
+      <div style="display:flex;align-items:center;background:#010409;border:1px solid #3ddc84;border-radius:8px;padding:8px 12px;">
+        <span id="live-prompt" style="color:#3ddc84;font-weight:bold;margin-right:8px;white-space:nowrap;">android@device:~$</span>
+        <input id="live-input" type="text" placeholder="Digite aqui e aperte Enter..." style="background:transparent;border:none;color:#e6edf3;font-family:inherit;font-size:0.9rem;width:100%;outline:none;" onkeydown="if(event.key==='Enter'){runDemoCmd(this.value);this.value='';}" />
+      </div>
+    </section>
+
+    <script>
+      let isSysMode = false;
+      const outEl = document.getElementById('live-term-out');
+      const promptEl = document.getElementById('live-prompt');
+
+      function appendLine(html) {
+        outEl.innerHTML += html + '\n';
+        outEl.scrollTop = outEl.scrollHeight;
+      }
+
+      function runDemoCmd(raw) {
+        const cmd = raw.trim();
+        if (!cmd) return;
+        const pColor = isSysMode ? '#ff5f56' : '#3ddc84';
+        const pText = isSysMode ? 'shell@system:#' : 'android@device:~$';
+        appendLine('<span style="color:' + pColor + ';font-weight:bold;">' + pText + '</span> ' + cmd);
+
+        if (cmd === 'clear') {
+          outEl.innerHTML = '';
+          return;
+        }
+        if (cmd === 'help') {
+          appendLine('Comandos disponíveis nesta demo:\n  <span style="color:#3ddc84;">neofetch</span>       - Exibe informações do sistema Android\n  <span style="color:#ff5f56;">sys</span>            - Eleva para Shell Privilegiado ADB (UID 2000)\n  <span style="color:#58a6ff;">id</span>             - Mostra o nível de permissão atual\n  <span style="color:#58a6ff;">appmgr list</span>    - Lista pacotes do sistema Android\n  <span style="color:#3ddc84;">tweak anim-off</span> - Zera escala de animações do sistema\n  <span style="color:#8b949e;">exit</span>           - Sai do modo privilegiado sys\n  <span style="color:#8b949e;">clear</span>          - Limpa a tela');
+          return;
+        }
+        if (cmd === 'neofetch') {
+          appendLine('<span style="color:#3ddc84;">         -o          o-          android@device</span>\n<span style="color:#3ddc84;">          +hydNNNNdyh+</span>           --------------\n<span style="color:#3ddc84;">        +mMMMMMMMMMMMMm+</span>         <span style="color:#3ddc84;">OS</span>: Android 14 (ShizukuBridge)\n<span style="color:#3ddc84;">      `dMMm:NMMMMMMN:mMMd`</span>       <span style="color:#3ddc84;">Shell</span>: bash + UID 2000 Engine\n<span style="color:#3ddc84;">      hMMMMMMMMMMMMMMMMMMh</span>       <span style="color:#3ddc84;">Tools</span>: sys, su-run, appmgr, tweak');
+          return;
+        }
+        if (cmd === 'sys') {
+          isSysMode = true;
+          promptEl.textContent = 'shell@system:#';
+          promptEl.style.color = '#ff5f56';
+          appendLine('<span style="color:#ff5f56;font-weight:bold;">[!] Shell Privilegiado ADB (UID 2000) ativado via ShizukuBridge!</span>');
+          return;
+        }
+        if (cmd === 'exit') {
+          if (isSysMode) {
+            isSysMode = false;
+            promptEl.textContent = 'android@device:~$';
+            promptEl.style.color = '#3ddc84';
+            appendLine('Saindo do shell privilegiado...');
+          } else {
+            appendLine('Sessão principal ativa.');
+          }
+          return;
+        }
+        if (cmd === 'id') {
+          if (isSysMode) {
+            appendLine('<span style="color:#ff5f56;">uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb) context=u:r:shell:s0</span>');
+          } else {
+            appendLine('uid=10245(u0_a245) gid=10245(u0_a245) (Use "sys" para elevar para UID 2000)');
+          }
+          return;
+        }
+        if (cmd.startsWith('appmgr')) {
+          appendLine('package:com.android.systemui\npackage:com.sec.android.app.launcher\npackage:com.google.android.gms\npackage:moe.shizuku.privileged.api\n<span style="color:#3ddc84;">[OK] Use "appmgr freeze &lt;pacote&gt;" no app real para desativar sem root.</span>');
+          return;
+        }
+        if (cmd.startsWith('tweak')) {
+          appendLine('<span style="color:#3ddc84;">[OK] settings put global window_animation_scale 0 -> Aplicado com sucesso!</span>');
+          return;
+        }
+        appendLine('bash: ' + cmd + ': comando executado (digite "help" para ver os comandos da demo)');
+      }
+    </script>
+
     <section class="grid">
       <div class="card">
         <h3>⚡ sys &amp; su-run</h3>
